@@ -134,7 +134,7 @@ class openvox_agent (
   Boolean                        $msi_move_locked_files   = false,
   Optional                       $wait_for_pxp_agent_exit = undef,
   Optional                       $wait_for_puppet_run     = undef,
-  Array[openvox_agent::Config]    $config                  = [],
+  Array[Openvox_agent::Config]   $config                  = [],
   Stdlib::Absolutepath           $version_file_path       = '/opt/puppetlabs/puppet/VERSION',
   Optional                       $username                = undef,
   Optional[Sensitive]            $password                = undef,

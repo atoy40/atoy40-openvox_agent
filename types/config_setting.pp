@@ -1,6 +1,6 @@
 # An enumerated list of settings which are permitted to be managed by this
 # module.
-type Puppet_agent::Config_setting = Enum[
+type Openvox_agent::Config_setting = Enum[
   agent_catalog_run_lockfile,
   agent_disabled_lockfile,
   allow_duplicate_certs,
