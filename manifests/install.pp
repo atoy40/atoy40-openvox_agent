@@ -108,7 +108,7 @@ class openvox_agent::install (
       install_options => $_install_options,
       provider        => $_provider,
       source          => $_source,
-      notify          => openvox_agent_end_run[$_aio_package_version],
+      notify          => Openvox_agent_end_run[$_aio_package_version],
     }
     openvox_agent_end_run { $_aio_package_version : }
   }
