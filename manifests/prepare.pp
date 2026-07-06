@@ -1,29 +1,29 @@
-# @summary This class is called from puppet_agent to prepare for the upgrade.
+# @summary This class is called from openvox_agent to prepare for the upgrade.
 #
-# @param package_version The puppet-agent version to install.
-class puppet_agent::prepare (
+# @param package_version The openvox-agent version to install.
+class openvox_agent::prepare (
   Optional $package_version = undef
 ) {
-  include puppet_agent::params
+  include openvox_agent::params
   $_windows_client = downcase($facts['os']['family']) == 'windows'
 
   # Manage /opt/puppetlabs for platforms. This is done before both config and prepare because,
   # on Windows, both can be in C:/ProgramData/Puppet Labs; doing it later creates a dependency
   # cycle.
-  if !defined(File[$puppet_agent::params::local_puppet_dir]) {
-    file { $puppet_agent::params::local_puppet_dir:
+  if !defined(File[$openvox_agent::params::local_puppet_dir]) {
+    file { $openvox_agent::params::local_puppet_dir:
       ensure => directory,
     }
   }
 
-  $_osfamily_class = downcase("::puppet_agent::osfamily::${facts['os']['family']}")
+  $_osfamily_class = downcase("::openvox_agent::osfamily::${facts['os']['family']}")
 
   # Manage deprecating configuration settings.
-  class { 'puppet_agent::prepare::puppet_config':
+  class { 'openvox_agent::prepare::puppet_config':
     package_version => $package_version,
     before          => Class[$_osfamily_class],
   }
-  contain puppet_agent::prepare::puppet_config
+  contain openvox_agent::prepare::puppet_config
 
   # PLATFORM SPECIFIC CONFIGURATION
   # Break out the platform-specific configuration into subclasses, dependent on
@@ -34,7 +34,7 @@ class puppet_agent::prepare (
       contain $_osfamily_class
     }
     default: {
-      fail("puppet_agent not supported on ${facts['os']['family']}")
+      fail("openvox_agent not supported on ${facts['os']['family']}")
     }
   }
 }

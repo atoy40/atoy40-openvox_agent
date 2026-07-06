@@ -1,30 +1,30 @@
 require 'puppet'
 
-Facter.add('puppet_ssldir') do
+Facter.add('openvox_ssldir') do
   setcode do
     Puppet.settings['ssldir']
   end
 end
 
-Facter.add('puppet_digest_algorithm') do
+Facter.add('openvox_digest_algorithm') do
   setcode do
     Puppet.settings['digest_algorithm']
   end
 end
 
-Facter.add('puppet_config') do
+Facter.add('openvox_config') do
   setcode do
     Puppet.settings['config']
   end
 end
 
-Facter.add('puppet_stringify_facts') do
+Facter.add('openvox_stringify_facts') do
   setcode do
     Puppet.settings['stringify_facts'] || false
   end
 end
 
-Facter.add('puppet_sslpaths') do
+Facter.add('openvox_sslpaths') do
   setcode do
     result = {}
     settings = ['privatedir', 'privatekeydir', 'publickeydir', 'certdir', 'requestdir', 'hostcrl']
@@ -40,7 +40,7 @@ Facter.add('puppet_sslpaths') do
   end
 end
 
-Facter.add('puppet_master_server') do
+Facter.add('openvox_master_server') do
   setcode do
     if Puppet.settings['server_list'].nil? || Puppet.settings['server_list'].empty?
       Puppet.settings['server']
@@ -56,13 +56,13 @@ Facter.add('puppet_master_server') do
   end
 end
 
-Facter.add('puppet_confdir') do
+Facter.add('openvox_confdir') do
   setcode do
     Puppet.settings['confdir']
   end
 end
 
-Facter.add('puppet_client_datadir') do
+Facter.add('openvox_client_datadir') do
   setcode do
     Puppet.settings['client_datadir']
   end

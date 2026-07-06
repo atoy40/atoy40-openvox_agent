@@ -1,5 +1,5 @@
 # @summary Manage the install process for Darwin OSes specifically.
-# Private class called from puppet_agent class.
+# Private class called from openvox_agent class.
 #
 # @param package_version
 #   The puppet-agent version to install.
@@ -11,7 +11,7 @@
 #   the installation command, forward slashes won't be automatically converted like they
 #   are in `file` resources.) Note also that backslashes in double-quoted strings _must_
 #   be escaped and backslashes in single-quoted strings _can_ be escaped.
-class puppet_agent::install::darwin (
+class openvox_agent::install::darwin (
   String                       $package_version,
   Array[Variant[String, Hash]] $install_options = [],
 ) {
@@ -25,9 +25,9 @@ class puppet_agent::install::darwin (
   file { $_installsh:
     ensure  => file,
     mode    => '0755',
-    content => template('puppet_agent/do_install.sh.erb'),
+    content => template('openvox_agent/do_install.sh.erb'),
   }
   -> exec { 'osx_install script':
-    command => "${_installsh} ${facts['puppet_agent_pid']} 2>&1 > ${_logfile} &",
+    command => "${_installsh} ${facts['openvox_agent_pid']} 2>&1 > ${_logfile} &",
   }
 }

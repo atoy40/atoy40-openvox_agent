@@ -3,13 +3,13 @@
 # working with a remote https repository.
 #
 # @api private
-class puppet_agent::prepare::package (
+class openvox_agent::prepare::package (
   Variant[String, Array] $source,
   Optional[String[1]] $destination_name = undef
 ) {
   assert_private()
 
-  file { $puppet_agent::params::local_packages_dir:
+  file { $openvox_agent::params::local_packages_dir:
     ensure => directory,
   }
 
@@ -25,22 +25,22 @@ class puppet_agent::prepare::package (
   }
 
   if $facts['os']['family'] =~ /windows/ {
-    $local_package_file_path = windows_native_path("${puppet_agent::params::local_packages_dir}/${package_file_name}")
+    $local_package_file_path = windows_native_path("${openvox_agent::params::local_packages_dir}/${package_file_name}")
     $mode = undef
   } else {
-    $local_package_file_path = "${puppet_agent::params::local_packages_dir}/${package_file_name}"
+    $local_package_file_path = "${openvox_agent::params::local_packages_dir}/${package_file_name}"
     $mode = '0644'
   }
 
-  if $puppet_agent::collection =~ /core/ and $facts['os']['family'] =~ /windows/ {
-    $download_username = getvar('puppet_agent::username', 'forge-key')
-    $download_password = unwrap(getvar('puppet_agent::password'))
-    $dev = count(split($puppet_agent::prepare::package_version, '\.')) > 3
+  if $openvox_agent::collection =~ /core/ and $facts['os']['family'] =~ /windows/ {
+    $download_username = getvar('openvox_agent::username', 'forge-key')
+    $download_password = unwrap(getvar('openvox_agent::password'))
+    $dev = count(split($openvox_agent::prepare::package_version, '\.')) > 3
 
     $_download_puppet = windows_native_path("${facts['env_temp_variable']}/download_puppet.ps1")
     file { $_download_puppet:
       ensure  => file,
-      content => Sensitive(epp('puppet_agent/download_puppet.ps1.epp')),
+      content => Sensitive(epp('openvox_agent/download_puppet.ps1.epp')),
     }
 
     exec { 'Download Puppet Agent':
@@ -54,39 +54,39 @@ class puppet_agent::prepare::package (
         $_download_puppet
       ],
       creates => $local_package_file_path,
-      require => File[$puppet_agent::params::local_packages_dir],
+      require => File[$openvox_agent::params::local_packages_dir],
     }
-  } elsif $puppet_agent::collection =~ /core/ and $facts['os']['family'] =~ /Darwin/ {
-    $download_username = getvar('puppet_agent::username', 'forge-key')
-    $download_password = unwrap(getvar('puppet_agent::password'))
+  } elsif $openvox_agent::collection =~ /core/ and $facts['os']['family'] =~ /Darwin/ {
+    $download_username = getvar('openvox_agent::username', 'forge-key')
+    $download_password = unwrap(getvar('openvox_agent::password'))
     $osname = 'osx'
     $osversion = $facts['os']['macosx']['version']['major']
     $osarch = $facts['os']['architecture']
     $fips = 'false'
-    $dev = count(split($puppet_agent::prepare::package_version, '\.')) > 3
+    $dev = count(split($openvox_agent::prepare::package_version, '\.')) > 3
 
-    $_download_puppet = "${puppet_agent::params::local_packages_dir}/download_puppet.sh"
+    $_download_puppet = "${openvox_agent::params::local_packages_dir}/download_puppet.sh"
     file { $_download_puppet:
       ensure  => file,
-      owner   => $puppet_agent::params::user,
-      group   => $puppet_agent::params::group,
+      owner   => $openvox_agent::params::user,
+      group   => $openvox_agent::params::group,
       mode    => '0700',
-      content => Sensitive(epp('puppet_agent/download_puppet.sh.epp')),
+      content => Sensitive(epp('openvox_agent/download_puppet.sh.epp')),
     }
 
     exec { 'Download Puppet Agent':
       command => [$_download_puppet],
       creates => $local_package_file_path,
-      require => File[$puppet_agent::params::local_packages_dir],
+      require => File[$openvox_agent::params::local_packages_dir],
     }
   } else {
     file { $local_package_file_path:
       ensure  => file,
-      owner   => $puppet_agent::params::user,
-      group   => $puppet_agent::params::group,
+      owner   => $openvox_agent::params::user,
+      group   => $openvox_agent::params::group,
       mode    => $mode,
       source  => $source,
-      require => File[$puppet_agent::params::local_packages_dir],
+      require => File[$openvox_agent::params::local_packages_dir],
     }
   }
 }

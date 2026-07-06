@@ -1,3 +1,3 @@
-Facter.add(:puppet_runmode) do
+Facter.add(:openvox_runmode) do
   setcode { Puppet.run_mode.name.to_s }
 end

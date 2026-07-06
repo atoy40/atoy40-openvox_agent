@@ -1,32 +1,32 @@
 # @summary Determines the puppet-agent package location for SUSE OSes.
-class puppet_agent::osfamily::suse {
+class openvox_agent::osfamily::suse {
   assert_private()
 
   if $facts['os']['name'] != 'SLES' {
     fail("${facts['os']['name']} not supported")
   }
 
-  if $puppet_agent::absolute_source {
+  if $openvox_agent::absolute_source {
     # Absolute sources are expected to be actual packages (not repos)
     # so when absolute_source is set just download the package to the
     # system and finish with this class.
-    $source = $puppet_agent::absolute_source
-    class { 'puppet_agent::prepare::package':
+    $source = $openvox_agent::absolute_source
+    class { 'openvox_agent::prepare::package':
       source => $source,
     }
-    contain puppet_agent::prepare::package
+    contain openvox_agent::prepare::package
   } else {
-    if ($puppet_agent::is_pe and (!$puppet_agent::use_alternate_sources)) {
+    if ($openvox_agent::is_pe and (!$openvox_agent::use_alternate_sources)) {
       $pe_server_version = pe_build_version()
 
       # SLES 11 in PE can no longer install agents from pe_repo
       if $facts['os']['release']['major'] == '11' {
-        if $puppet_agent::source {
-          $source = "${puppet_agent::source}/packages/${pe_server_version}/${facts['platform_tag']}"
-        } elsif $puppet_agent::alternate_pe_source {
-          $source = "${puppet_agent::alternate_pe_source}/packages/${pe_server_version}/${facts['platform_tag']}"
+        if $openvox_agent::source {
+          $source = "${openvox_agent::source}/packages/${pe_server_version}/${facts['platform_tag']}"
+        } elsif $openvox_agent::alternate_pe_source {
+          $source = "${openvox_agent::alternate_pe_source}/packages/${pe_server_version}/${facts['platform_tag']}"
         } else {
-          $source = "puppet:///pe_packages/${pe_server_version}/${facts['platform_tag']}/${puppet_agent::package_name}-${puppet_agent::prepare::package_version}-1.sles11.${puppet_agent::arch}.rpm"
+          $source = "puppet:///pe_packages/${pe_server_version}/${facts['platform_tag']}/${openvox_agent::package_name}-${openvox_agent::prepare::package_version}-1.sles11.${openvox_agent::arch}.rpm"
         }
 
         # Nuke the repo if it exists to ensure zypper doesn't remain broken
@@ -34,27 +34,27 @@ class puppet_agent::osfamily::suse {
           ensure => absent,
         }
 
-        class { 'puppet_agent::prepare::package':
+        class { 'openvox_agent::prepare::package':
           source => $source,
         }
-        contain puppet_agent::prepare::package
+        contain openvox_agent::prepare::package
       } else {
-        if $puppet_agent::source {
-          $source = "${puppet_agent::source}/packages/${pe_server_version}/${facts['platform_tag']}"
-        } elsif $puppet_agent::alternate_pe_source {
-          $source = "${puppet_agent::alternate_pe_source}/packages/${pe_server_version}/${facts['platform_tag']}"
+        if $openvox_agent::source {
+          $source = "${openvox_agent::source}/packages/${pe_server_version}/${facts['platform_tag']}"
+        } elsif $openvox_agent::alternate_pe_source {
+          $source = "${openvox_agent::alternate_pe_source}/packages/${pe_server_version}/${facts['platform_tag']}"
         } else {
           $source = "https://${facts['puppet_master_server']}:8140/packages/${pe_server_version}/${facts['platform_tag']}"
         }
       }
     } else {
-      if $puppet_agent::collection == 'PC1' {
-        $source = "${puppet_agent::yum_source}/sles/${facts['os']['release']['major']}/${puppet_agent::collection}/${puppet_agent::arch}"
-      } elsif $puppet_agent::collection =~ /core/ {
-        $_collection = regsubst($puppet_agent::collection, /core/, '')
-        $source = "https://yum-puppetcore.puppet.com/${_collection}/sles/${facts['os']['release']['major']}/${puppet_agent::arch}"
+      if $openvox_agent::collection == 'PC1' {
+        $source = "${openvox_agent::yum_source}/sles/${facts['os']['release']['major']}/${openvox_agent::collection}/${openvox_agent::arch}"
+      } elsif $openvox_agent::collection =~ /core/ {
+        $_collection = regsubst($openvox_agent::collection, /core/, '')
+        $source = "https://yum-puppetcore.puppet.com/${_collection}/sles/${facts['os']['release']['major']}/${openvox_agent::arch}"
       } else {
-        $source = "${puppet_agent::yum_source}/${puppet_agent::collection}/sles/${facts['os']['release']['major']}/${puppet_agent::arch}"
+        $source = "${openvox_agent::yum_source}/${openvox_agent::collection}/sles/${facts['os']['release']['major']}/${openvox_agent::arch}"
       }
     }
 
@@ -89,7 +89,7 @@ fi
 | SCRIPT
 # lint:endignore
 
-        if getvar('::puppet_agent::manage_pki_dir') == true {
+        if getvar('::openvox_agent::manage_pki_dir') == true {
           file { ['/etc/pki', '/etc/pki/rpm-gpg']:
             ensure => directory,
           }
@@ -100,7 +100,7 @@ fi
           owner  => 0,
           group  => 0,
           mode   => '0644',
-          source => "puppet:///modules/puppet_agent/${keyname}",
+          source => "puppet:///modules/openvox_agent/${keyname}",
         }
 
         exec { "import-${keyname}":
@@ -111,21 +111,21 @@ fi
           logoutput => 'on_failure',
         }
 
-        unless $facts['os']['release']['major'] == '11' and $puppet_agent::is_pe {
-          if getvar('::puppet_agent::manage_repo') == true {
+        unless $facts['os']['release']['major'] == '11' and $openvox_agent::is_pe {
+          if getvar('::openvox_agent::manage_repo') == true {
             # Set up a zypper repository by creating a .repo file which mimics a ini file
             $repo_file = '/etc/zypp/repos.d/pc_repo.repo'
             $repo_name = 'pc_repo'
 
             # 'auto' versus X.Y.Z
-            $_package_version = getvar('puppet_agent::master_or_package_version')
+            $_package_version = getvar('openvox_agent::master_or_package_version')
 
             # In Puppet Enterprise, agent packages are served by the same server
             # as the master, which can be using either a self signed CA, or an external CA.
             # Zypper has issues with validating a self signed CA, so for now disable ssl verification.
             # don't leak credentials
-            $repo_username = getvar('puppet_agent::username')
-            $repo_password = unwrap(getvar('puppet_agent::password'))
+            $repo_username = getvar('openvox_agent::username')
+            $repo_password = unwrap(getvar('openvox_agent::password'))
 
             if $repo_username and $repo_password {
               # lint:ignore:strict_indent

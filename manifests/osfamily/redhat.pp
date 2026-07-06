@@ -1,16 +1,16 @@
 # @summary Determines the puppet-agent package location for RedHat OSes.
-class puppet_agent::osfamily::redhat {
+class openvox_agent::osfamily::redhat {
   assert_private()
 
-  if $puppet_agent::absolute_source {
+  if $openvox_agent::absolute_source {
     # Absolute sources are expected to be actual packages (not repos)
     # so when absolute_source is set just download the package to the
     # system and finish with this class.
-    $source = $puppet_agent::absolute_source
-    class { 'puppet_agent::prepare::package':
+    $source = $openvox_agent::absolute_source
+    class { 'openvox_agent::prepare::package':
       source => $source,
     }
-    contain puppet_agent::prepare::package
+    contain openvox_agent::prepare::package
   } else {
     # lint:ignore:only_variable_string
     case $facts['os']['name'] {
@@ -37,7 +37,7 @@ class puppet_agent::osfamily::redhat {
       }
     }
     # lint:endignore
-    if ($puppet_agent::is_pe and (!$puppet_agent::use_alternate_sources)) {
+    if ($openvox_agent::is_pe and (!$openvox_agent::use_alternate_sources)) {
       $pe_server_version = pe_build_version()
       # Install amazon packages on AL2 (only aarch64) and 2023 and up (all arch)
       if $facts['os']['name'] == 'Amazon' {
@@ -50,25 +50,25 @@ class puppet_agent::osfamily::redhat {
       } else {
         $pe_repo_dir = $facts['platform_tag']
       }
-      if $puppet_agent::source {
-        $source = "${puppet_agent::source}/packages/${pe_server_version}/${pe_repo_dir}"
-      } elsif $puppet_agent::alternate_pe_source {
-        $source = "${puppet_agent::alternate_pe_source}/packages/${pe_server_version}/${pe_repo_dir}"
+      if $openvox_agent::source {
+        $source = "${openvox_agent::source}/packages/${pe_server_version}/${pe_repo_dir}"
+      } elsif $openvox_agent::alternate_pe_source {
+        $source = "${openvox_agent::alternate_pe_source}/packages/${pe_server_version}/${pe_repo_dir}"
       } else {
         $source = "https://${facts['puppet_master_server']}:8140/packages/${pe_server_version}/${pe_repo_dir}"
       }
     } else {
-      if $puppet_agent::collection == 'PC1' {
-        $source = "${puppet_agent::yum_source}/${platform_and_version}/${puppet_agent::collection}/${puppet_agent::arch}"
-      } elsif $puppet_agent::collection =~ /core/ {
-        $_collection = regsubst($puppet_agent::collection, /core/, '')
-        $source = "https://yum-puppetcore.puppet.com/${_collection}/${platform_and_version}/${puppet_agent::arch}"
+      if $openvox_agent::collection == 'PC1' {
+        $source = "${openvox_agent::yum_source}/${platform_and_version}/${openvox_agent::collection}/${openvox_agent::arch}"
+      } elsif $openvox_agent::collection =~ /core/ {
+        $_collection = regsubst($openvox_agent::collection, /core/, '')
+        $source = "https://yum-puppetcore.puppet.com/${_collection}/${platform_and_version}/${openvox_agent::arch}"
       } else {
-        $source = "${puppet_agent::yum_source}/${puppet_agent::collection}/${platform_and_version}/${puppet_agent::arch}"
+        $source = "${openvox_agent::yum_source}/${openvox_agent::collection}/${platform_and_version}/${openvox_agent::arch}"
       }
     }
 
-    if ($puppet_agent::is_pe  and (!$puppet_agent::use_alternate_sources)) {
+    if ($openvox_agent::is_pe  and (!$openvox_agent::use_alternate_sources)) {
       # In Puppet Enterprise, agent packages are served by the same server
       # as the master, which can be using either a self signed CA, or an external CA.
       # In order for yum to authenticate to the yumrepo on the PE Master, it will need
@@ -76,7 +76,7 @@ class puppet_agent::osfamily::redhat {
       # the module has already moved the certs to $ssl_dir/{certs,private_keys}, which
       # happen to be the default in PE already.
 
-      $_ssl_dir = $puppet_agent::params::ssldir
+      $_ssl_dir = $openvox_agent::params::ssldir
       $_sslcacert_path = "${_ssl_dir}/certs/ca.pem"
       $_sslclientcert_path = "${_ssl_dir}/certs/${facts['clientcert']}.pem"
       $_sslclientkey_path = "${_ssl_dir}/private_keys/${facts['clientcert']}.pem"
@@ -122,7 +122,7 @@ fi
 | SCRIPT
 # lint:endignore
 
-    if $puppet_agent::manage_pki_dir == true {
+    if $openvox_agent::manage_pki_dir == true {
       file { ['/etc/pki', '/etc/pki/rpm-gpg']:
         ensure => directory,
       }
@@ -133,7 +133,7 @@ fi
       owner  => 0,
       group  => 0,
       mode   => '0644',
-      source => "puppet:///modules/puppet_agent/${keyname}",
+      source => "puppet:///modules/openvox_agent/${keyname}",
     }
 
     exec { "import-${keyname}":
@@ -144,14 +144,14 @@ fi
       logoutput => 'on_failure',
     }
 
-    if $puppet_agent::manage_repo == true {
-      $_proxy = $puppet_agent::disable_proxy ? {
+    if $openvox_agent::manage_repo == true {
+      $_proxy = $openvox_agent::disable_proxy ? {
         true    => '_none_',
-        default => $puppet_agent::proxy,
+        default => $openvox_agent::proxy,
       }
       yumrepo { 'pc_repo':
         baseurl             => $source,
-        descr               => "Puppet Labs ${puppet_agent::collection} Repository",
+        descr               => "Puppet Labs ${openvox_agent::collection} Repository",
         enabled             => true,
         gpgcheck            => '1',
         gpgkey              => $gpg_keys,
@@ -159,9 +159,9 @@ fi
         sslcacert           => $_sslcacert_path,
         sslclientcert       => $_sslclientcert_path,
         sslclientkey        => $_sslclientkey_path,
-        skip_if_unavailable => $puppet_agent::skip_if_unavailable,
-        username            => $puppet_agent::username,
-        password            => $puppet_agent::password,
+        skip_if_unavailable => $openvox_agent::skip_if_unavailable,
+        username            => $openvox_agent::username,
+        password            => $openvox_agent::password,
       }
       file { '/etc/yum.repos.d/pc_repo.repo':
         ensure => file,

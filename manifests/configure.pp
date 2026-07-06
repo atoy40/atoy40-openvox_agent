@@ -1,9 +1,9 @@
-# @summary Uses $puppet_agent::config to manage settings in puppet.conf.
+# @summary Uses $openvox_agent::config to manage settings in puppet.conf.
 # It does not require management of the agent package.
-class puppet_agent::configure {
+class openvox_agent::configure {
   assert_private()
 
-  $puppet_agent::config.each |$item| {
+  $openvox_agent::config.each |$item| {
     $ensure = $item['ensure'] ? {
       undef   => present,
       default => $item['ensure'],
@@ -14,7 +14,7 @@ class puppet_agent::configure {
       section => $item['section'],
       setting => $item['setting'],
       value   => $item['value'],
-      path    => $puppet_agent::params::config,
+      path    => $openvox_agent::params::config,
     }
   }
 }

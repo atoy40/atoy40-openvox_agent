@@ -1,12 +1,12 @@
-# @summary Private class called from puppet_agent::prepare class.
+# @summary Private class called from openvox_agent::prepare class.
 #
 # @param package_version
 #   The puppet-agent version to install.
-class puppet_agent::prepare::puppet_config (
+class openvox_agent::prepare::puppet_config (
   String $package_version,
 ) {
   assert_private()
-  $puppetconf = $puppet_agent::params::config
+  $puppetconf = $openvox_agent::params::config
 
   if !defined(File[$puppetconf]) {
     file { $puppetconf:

@@ -1,25 +1,25 @@
 # @summary Determines the puppet-agent package location for Debian OSes.
-class puppet_agent::osfamily::debian {
+class openvox_agent::osfamily::debian {
   assert_private()
 
-  if $puppet_agent::absolute_source {
+  if $openvox_agent::absolute_source {
     # Absolute sources are expected to be actual packages (not repos)
     # so when absolute_source is set just download the package to the
     # system and finish with this class.
-    $source = $puppet_agent::absolute_source
-    class { 'puppet_agent::prepare::package':
+    $source = $openvox_agent::absolute_source
+    class { 'openvox_agent::prepare::package':
       source => $source,
     }
-    contain puppet_agent::prepare::package
+    contain openvox_agent::prepare::package
   } else {
-    if getvar('::puppet_agent::manage_repo') == true {
+    if getvar('::openvox_agent::manage_repo') == true {
       include apt
-      if ($puppet_agent::is_pe and (!$puppet_agent::use_alternate_sources)) {
+      if ($openvox_agent::is_pe and (!$openvox_agent::use_alternate_sources)) {
         $pe_server_version = pe_build_version()
-        if $puppet_agent::source {
-          $source = "${puppet_agent::source}/packages/${pe_server_version}/${facts['platform_tag']}"
-        } elsif $puppet_agent::alternate_pe_source {
-          $source = "${puppet_agent::alternate_pe_source}/packages/${pe_server_version}/${facts['platform_tag']}"
+        if $openvox_agent::source {
+          $source = "${openvox_agent::source}/packages/${pe_server_version}/${facts['platform_tag']}"
+        } elsif $openvox_agent::alternate_pe_source {
+          $source = "${openvox_agent::alternate_pe_source}/packages/${pe_server_version}/${facts['platform_tag']}"
         } else {
           $source = "https://${facts['puppet_master_server']}:8140/packages/${pe_server_version}/${facts['platform_tag']}"
         }
@@ -29,7 +29,7 @@ class puppet_agent::osfamily::debian {
         # to be configured to pass in the agents certificates. By the time this code is called,
         # the module has already moved the certs to $ssl_dir/{certs,private_keys}, which
         # happen to be the default in PE already.
-        $_ssl_dir = $puppet_agent::params::ssldir
+        $_ssl_dir = $openvox_agent::params::ssldir
         $_sslcacert_path = "${_ssl_dir}/certs/ca.pem"
         $_sslclientcert_path = "${_ssl_dir}/certs/${facts['clientcert']}.pem"
         $_sslclientkey_path = "${_ssl_dir}/private_keys/${facts['clientcert']}.pem"
@@ -66,18 +66,18 @@ class puppet_agent::osfamily::debian {
           ensure   => absent,
           priority => '90',
         }
-      } elsif $puppet_agent::collection =~ /core/ {
+      } elsif $openvox_agent::collection =~ /core/ {
         $source = 'https://apt-puppetcore.puppet.com'
       } else {
-        $source = $puppet_agent::apt_source
+        $source = $openvox_agent::apt_source
       }
 
-      $repo_username = getvar('puppet_agent::username')
-      $repo_password = unwrap(getvar('puppet_agent::password'))
+      $repo_username = getvar('openvox_agent::username')
+      $repo_password = unwrap(getvar('openvox_agent::password'))
 
       if $repo_username and $repo_password {
         # lint:ignore:strict_indent
-        file { "/etc/apt/auth.conf.d/apt-${puppet_agent::collection}-puppet.conf":
+        file { "/etc/apt/auth.conf.d/apt-${openvox_agent::collection}-puppet.conf":
           ensure  => file,
           owner   => 0,
           group   => 0,
@@ -91,11 +91,13 @@ class puppet_agent::osfamily::debian {
         # lint:endignore
       }
 
-      $keyname = 'puppet-keyring.gpg'
+      $keyname = 'openvox-keyring.gpg'
+      $release = "${facts[os][name]}${facts[os][release][major]}"
 
       apt::source { 'pc_repo':
         location => $source,
-        repos    => regsubst($puppet_agent::collection, /core/, ''),
+        repos    => regsubst($openvox_agent::collection, /core/, ''),
+        release  => downcase($release),
         key      => {
           'name'   => $keyname,
           'source' => "puppet:///modules/${module_name}/${keyname}",
@@ -106,7 +108,7 @@ class puppet_agent::osfamily::debian {
       # apt_update doesn't inherit the future class dependency, so it
       # can wait until the end of the run to exec. Force it to happen now.
       exec { 'pc_repo_force':
-        command     => "/bin/echo 'forcing apt update for pc_repo ${puppet_agent::collection}'",
+        command     => "/bin/echo 'forcing apt update for pc_repo ${openvox_agent::collection}'",
         refreshonly => true,
         logoutput   => true,
         subscribe   => Exec['apt_update'],

@@ -1,4 +1,4 @@
-Facter.add(:puppet_agent_appdata) do
+Facter.add(:openvox_agent_appdata) do
   setcode do
     if Dir.const_defined? 'COMMON_APPDATA'
       Dir::COMMON_APPDATA.gsub(%r{\\\s}, ' ').tr('/', '\\')

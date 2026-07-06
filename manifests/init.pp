@@ -10,7 +10,7 @@
 #   Install from Puppet Enterprise repos. Enabled if communicating with a PE master.
 # @param manage_pki_dir
 #   Whether or not to manage the /etc/pki directory.  Defaults to true.
-#   Managing the /etc/pki directory inside the puppet_agent module can be problematic for
+#   Managing the /etc/pki directory inside the openvox_agent module can be problematic for
 #   organizations that manage gpg keys and settings in other modules.
 # @param manage_repo
 #   Boolean to determine whether to configure repositories
@@ -93,7 +93,7 @@
 #   for the current puppet agent run to end successfully. The default value is set 2 minutes.
 # @param config
 #   An array of configuration data to enforce. Each configuration data item must be a
-#   Puppet_agent::Config hash, which has keys for puppet.conf section, setting, and value.
+#   openvox_agent::Config hash, which has keys for puppet.conf section, setting, and value.
 #   This parameter is constrained to managing only a predetermined set of configuration
 #   settings, e.g. runinterval.
 # @param proxy
@@ -107,21 +107,21 @@
 # @param disable_proxy
 # @param username The username to use when downloading from a source location requiring authentication.
 # @param password The password to use when downloading from a source location requiring authentication.
-class puppet_agent (
+class openvox_agent (
   String                         $arch                    = $facts['os']['architecture'],
-  String                         $collection              = $puppet_agent::params::collection,
-  Boolean                        $is_pe                   = $puppet_agent::params::_is_pe,
+  String                         $collection              = $openvox_agent::params::collection,
+  Boolean                        $is_pe                   = $openvox_agent::params::_is_pe,
   Boolean                        $manage_pki_dir          = true,
   Boolean                        $manage_repo             = true,
-  String                         $package_name            = 'puppet-agent',
+  String                         $package_name            = 'openvox-agent',
   Optional                       $package_version         = undef,
-  Array                          $service_names           = $puppet_agent::params::service_names,
+  Array                          $service_names           = $openvox_agent::params::service_names,
   Optional                       $source                  = undef,
   Optional                       $absolute_source         = undef,
-  String                         $yum_source              = 'http://yum.puppet.com',
-  String                         $apt_source              = 'https://apt.puppet.com',
-  String                         $mac_source              = 'https://downloads.puppet.com',
-  String                         $windows_source          = 'https://downloads.puppet.com',
+  String                         $yum_source              = 'http://yum.voxpupuli.org',
+  String                         $apt_source              = 'https://apt.voxpupuli.org',
+  String                         $mac_source              = 'https://downloads.voxpupuli.org',
+  String                         $windows_source          = 'https://downloads.voxpupuli.org',
   String                         $solaris_source          = 'puppet:///pe_packages',
   String                         $aix_source              = 'puppet:///pe_packages',
   Boolean                        $use_alternate_sources   = false,
@@ -134,20 +134,20 @@ class puppet_agent (
   Boolean                        $msi_move_locked_files   = false,
   Optional                       $wait_for_pxp_agent_exit = undef,
   Optional                       $wait_for_puppet_run     = undef,
-  Array[Puppet_agent::Config]    $config                  = [],
+  Array[openvox_agent::Config]    $config                  = [],
   Stdlib::Absolutepath           $version_file_path       = '/opt/puppetlabs/puppet/VERSION',
   Optional                       $username                = undef,
   Optional[Sensitive]            $password                = undef,
-) inherits puppet_agent::params {
-  # The configure class uses $puppet_agent::config to manage settings in
+) inherits openvox_agent::params {
+  # The configure class uses $openvox_agent::config to manage settings in
   # puppet.conf, and will always be present. It does not require management of
   # the agent package. Dependencies for configure will be declared later if the
-  # puppet_agent::prepare and puppet_agent::install are also added to the
+  # openvox_agent::prepare and openvox_agent::install are also added to the
   # catalog.
-  contain('puppet_agent::configure')
+  contain('openvox_agent::configure')
 
   if (getvar('::aio_agent_version') == undef) {
-    fail('The puppet_agent module does not support pre-Puppet 4 upgrades.')
+    fail('The openvox_agent module does not support pre-Puppet 4 upgrades.')
   }
 
   if $package_version == 'latest' and $facts['os']['family'] =~ /^(?i:windows|solaris|aix|darwin)$/ {
@@ -159,9 +159,9 @@ class puppet_agent (
   }
 
   if $package_version == undef {
-    info('puppet_agent performs no actions if a package_version is not specified')
+    info('openvox_agent performs no actions if a package_version is not specified')
   } elsif defined('$::pe_server_version') {
-    info('puppet_agent performs no actions on PE infrastructure nodes to prevent a mismatch between agent and PE components')
+    info('openvox_agent performs no actions on PE infrastructure nodes to prevent a mismatch between agent and PE components')
   } else {
     # In this code-path, $package_version != undef AND we are not on a PE infrastructure
     # node since $::pe_server_version is not defined
@@ -229,27 +229,27 @@ class puppet_agent (
       $_package_version = $master_or_package_version
     }
 
-    class { 'puppet_agent::prepare':
+    class { 'openvox_agent::prepare':
       package_version => $_package_version,
     }
-    class { 'puppet_agent::install':
+    class { 'openvox_agent::install':
       package_version => $_package_version,
       install_dir     => $install_dir,
       install_options => $install_options,
     }
 
-    contain('puppet_agent::prepare')
-    -> contain('puppet_agent::install')
-    -> Class['puppet_agent::configure']
+    contain('openvox_agent::prepare')
+    -> contain('openvox_agent::install')
+    -> Class['openvox_agent::configure']
 
     # Service management:
     # - Under Puppet Enterprise, the agent nodegroup is managed by PE, and we don't need to manage services here.
     # - On Windows, services are handled by the puppet-agent MSI packages themselves.
     # ...but outside of PE, on other platforms, we must make sure the services are restarted. We do that with the
-    # ::puppet_agent::service class. Make sure it's applied after the install process finishes if needed:
+    # ::openvox_agent::service class. Make sure it's applied after the install process finishes if needed:
     if $facts['os']['family'] != 'windows' and (!$is_pe or versioncmp($facts['clientversion'], '4.0.0') < 0) {
-      Class['puppet_agent::configure']
-      ~> contain('puppet_agent::service')
+      Class['openvox_agent::configure']
+      ~> contain('openvox_agent::service')
     }
   }
 }

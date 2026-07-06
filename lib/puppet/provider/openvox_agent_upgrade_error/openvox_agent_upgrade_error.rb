@@ -1,8 +1,8 @@
-Puppet::Type.type(:puppet_agent_upgrade_error).provide :puppet_agent_upgrade_error do
+Puppet::Type.type(:openvox_agent_upgrade_error).provide :openvox_agent_upgrade_error do
   desc <<-DESC
-  @summary This provider checks an error log from a previous puppet agent
+  @summary This provider checks an error log from a previous openvox agent
   installation and will fail if the error log exists. The provider will delete
-  the existing error log before failing so that after the failed puppet run the
+  the existing error log before failing so that after the failed openvox run the
   user can attempt the upgrade again.
   DESC
   def ensure_notexist

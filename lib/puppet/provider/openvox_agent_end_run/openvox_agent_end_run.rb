@@ -1,6 +1,6 @@
 
-Puppet::Type.type(:puppet_agent_end_run).provide :puppet_agent_end_run do
-  desc '@summary This provider will stop the puppet agent run after a Puppet upgrade is performed'
+Puppet::Type.type(:openvox_agent_end_run).provide :openvox_agent_end_run do
+  desc '@summary This provider will stop the openvox agent run after a Puppet upgrade is performed'
   def end_run
     false
   end
@@ -12,7 +12,7 @@ Puppet::Type.type(:puppet_agent_end_run).provide :puppet_agent_end_run do
 
     # Handle CLI runs of `puppet agent` and `apply`
     if Puppet[:onetime] || run_mode != :agent
-      Puppet.notice('Stopping run after puppet-agent upgrade. Run puppet agent -t or apply your manifest again to finish the transaction.')
+      Puppet.notice('Stopping run after openvox-agent upgrade. Run puppet agent -t or apply your manifest again to finish the transaction.')
     end
 
     Puppet::Application.stop!
@@ -32,7 +32,7 @@ Puppet::Type.type(:puppet_agent_end_run).provide :puppet_agent_end_run do
     return false if desired_version == 'present'
 
     if desired_version == 'latest'
-      latest_version = @resource.catalog.resource('package', 'puppet-agent').parameters[:ensure].latest
+      latest_version = @resource.catalog.resource('package', 'openvox-agent').parameters[:ensure].latest
       desired_version = latest_version.match(%r{^(?:[0-9]:)?(\d+\.\d+(\.\d+)?(?:\.\d+))?}).captures.first
     end
 

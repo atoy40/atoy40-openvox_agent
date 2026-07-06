@@ -1,9 +1,9 @@
 require 'puppet/property/boolean'
 
-Puppet::Type.newtype(:puppet_agent_end_run) do
+Puppet::Type.newtype(:openvox_agent_end_run) do
   @doc = <<-DOC
-Stops the current Puppet run if a puppet-agent upgrade was
-performed. Used on platforms that manage the Puppet Agent upgrade with
+Stops the current Openvox run if a openvox-agent upgrade was
+performed. Used on platforms that manage the Openvox Agent upgrade with
 a package resource, as resources evaluated after an upgrade might
 cause unexpected behavior due to a mix of old and new Ruby code being
 loaded in memory.
@@ -13,7 +13,7 @@ macOS, and Solaris 10) do not need to use this type.
 DOC
 
   newproperty(:end_run, boolean: true, parent: Puppet::Property::Boolean) do
-    desc 'Stops the current puppet run'
+    desc 'Stops the current openvox run'
 
     def insync?(_is)
       provider.stop
@@ -24,7 +24,7 @@ DOC
   end
 
   newparam(:name) do
-    desc 'The desired puppet-agent version'
+    desc 'The desired openvox-agent version'
     isnamevar
   end
 end

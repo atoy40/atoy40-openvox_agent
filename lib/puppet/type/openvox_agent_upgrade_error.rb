@@ -1,4 +1,4 @@
-Puppet::Type.newtype(:puppet_agent_upgrade_error) do
+Puppet::Type.newtype(:openvox_agent_upgrade_error) do
   @doc = <<-DOC
 Fails when a previous background installation failed. The type
 will check for the existance of an installation failure log

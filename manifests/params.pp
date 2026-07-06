@@ -1,6 +1,6 @@
 # @summary Sets variables according to platform.
-# This class is meant to be called from puppet_agent.
-class puppet_agent::params {
+# This class is meant to be called from openvox_agent.
+class openvox_agent::params {
   # Which services should be started after the upgrade process?
   if ($facts['os']['family'] == 'Solaris' and $facts['os']['release']['major'] == '11') {
     # Solaris 11 is a special case; it uses a custom script.
@@ -9,7 +9,7 @@ class puppet_agent::params {
     $service_names = ['puppet']
   }
   if $facts['os']['family'] == 'windows' {
-    $local_puppet_dir = windows_native_path("${facts['puppet_agent_appdata']}/Puppetlabs")
+    $local_puppet_dir = windows_native_path("${facts['openvox_agent_appdata']}/Puppetlabs")
     $local_packages_dir = windows_native_path("${local_puppet_dir}/packages")
 
     $confdir = $facts['puppet_confdir']
