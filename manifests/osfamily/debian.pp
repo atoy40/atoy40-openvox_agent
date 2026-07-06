@@ -94,7 +94,7 @@ class openvox_agent::osfamily::debian {
       $keyname = 'openvox-keyring.gpg'
       $release = "${facts[os][name]}${facts[os][release][major]}"
 
-      apt::source { 'pc_repo':
+      apt::source { 'openvox_repo':
         location => $source,
         repos    => regsubst($openvox_agent::collection, /core/, ''),
         release  => downcase($release),
@@ -102,13 +102,13 @@ class openvox_agent::osfamily::debian {
           'name'   => $keyname,
           'source' => "puppet:///modules/${module_name}/${keyname}",
         },
-        notify   => Exec['pc_repo_force'],
+        notify   => Exec['openvox_repo_force'],
       }
 
       # apt_update doesn't inherit the future class dependency, so it
       # can wait until the end of the run to exec. Force it to happen now.
-      exec { 'pc_repo_force':
-        command     => "/bin/echo 'forcing apt update for pc_repo ${openvox_agent::collection}'",
+      exec { 'openvox_repo_force':
+        command     => "/bin/echo 'forcing apt update for openvox_repo ${openvox_agent::collection}'",
         refreshonly => true,
         logoutput   => true,
         subscribe   => Exec['apt_update'],

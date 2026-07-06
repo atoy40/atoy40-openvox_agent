@@ -71,12 +71,13 @@ class openvox_agent::install (
         $_provider = 'dpkg'
         # The source package should have been downloaded by openvox_agent::prepare::package to the local_packages_dir
         $_source = "${openvox_agent::params::local_packages_dir}/${openvox_agent::prepare::package::package_file_name}"
+        $_release = downcase("${facts[os][name]}${facts[os][release][major]}")
       } else {
         # any other type of source means we use apt with no 'source' defined in the package resource below
         if $package_version =~ /^latest$|^present$/ {
           $_package_version = $package_version
         } else {
-          $_package_version = "${package_version}-1${facts['os']['distro']['codename']}"
+          $_package_version = "${package_version}-1+${_release}"
         }
         $_provider = 'apt'
         $_source = undef
